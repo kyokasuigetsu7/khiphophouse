@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<script>/* tema guardado: se aplica antes de pintar la página */try{if(localStorage.getItem('khh_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <title>khiphophouse — STAFF KIT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Bebas+Neue&family=Archivo+Black&family=Syne:wght@700;800&family=UnifrakturMaguntia&family=Dancing+Script:wght@600;700&family=Space+Mono:wght@400;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Cinzel+Decorative:wght@400;700;900&family=Quicksand:wght@500;600;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
@@ -629,6 +630,44 @@ input[type=file]{display:none}
 .cap-ai[open] summary::before{content:'▾ '}
 .cap-ai .f{margin-top:10px}
 
+/* ══ CELULAR: sin desbordes ni zoom ═══════════════════════════ */
+@media(max-width:700px){
+  html,body{overflow-x:hidden;max-width:100%}
+  /* el flyer mide 405px y se achica con transform: el espacio original no debe ensanchar la página */
+  #prev{overflow:hidden;max-width:100vw}
+  /* iPhone hace zoom al tocar un campo con letra menor a 16px */
+  input.fi,textarea.fi,select.fsel,.fsel,.tfi input,.rtsel,#n-free-text{font-size:16px!important}
+}
+
+/* ══ TEMA CLARO (pasteles) — solo la interfaz; los flyers no cambian ══ */
+html[data-theme="light"]{
+  --black:#f6f1fb; --s1:#ffffff; --s2:#fbf8ff; --s3:#f2ebfb;
+  --b1:rgba(130,100,200,.16); --b2:rgba(130,100,200,.32);
+  --t1:#2d2645; --t2:rgba(45,38,69,.8); --t3:rgba(45,38,69,.56);
+  --red:#c3b1f7; --red2:#f5b3cf; --lila:#9a7fe4; --lila2:#f5b3cf; --glow:rgba(195,177,247,.45)
+}
+html[data-theme="light"] #sb{background:linear-gradient(180deg,#ffffff 0%,#f8f2fe 100%);box-shadow:6px 0 24px rgba(120,90,180,.10)}
+html[data-theme="light"] #prev{background:linear-gradient(160deg,#efe6fb 0%,#fbe9f2 55%,#e6f3f5 100%)}
+html[data-theme="light"] #wz-home{background:radial-gradient(900px 500px at 15% -10%,rgba(195,177,247,.55),transparent 60%),radial-gradient(800px 500px at 100% 10%,rgba(245,179,207,.45),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(170,222,214,.40),transparent 60%),#f8f4fc}
+html[data-theme="light"] .wzh-card{background:rgba(255,255,255,.75);box-shadow:0 4px 18px rgba(120,90,180,.08)}
+html[data-theme="light"] .wzh-ico{background:linear-gradient(135deg,#e6dcfd,#fde1ec);color:#7a5fd0}
+html[data-theme="light"] .tab.on,html[data-theme="light"] .tbtn.on,html[data-theme="light"] .dlbtn,
+html[data-theme="light"] .wz-btn.pri,html[data-theme="light"] .rtbtn.on{color:#2d2155}
+html[data-theme="light"] .dlbtn:disabled{color:var(--t3)}
+html[data-theme="light"] .flyer,html[data-theme="light"] #mv-flyer{box-shadow:0 18px 50px rgba(90,60,140,.28)!important}
+html[data-theme="light"] .slrow input[type=range]::-webkit-slider-thumb,
+html[data-theme="light"] .ovrow input[type=range]::-webkit-slider-thumb{background:#fff;box-shadow:0 0 0 3px var(--glow),0 1px 3px rgba(90,60,140,.35)}
+html[data-theme="light"] .acd.on{border-color:#fff}
+@media(max-width:700px){ html[data-theme="light"] body.wz #sbh{background:#fff;box-shadow:0 6px 18px rgba(120,90,180,.12)} }
+
+/* Botón de tema */
+.theme-btn{display:inline-flex;align-items:center;gap:6px;background:var(--s2);border:1px solid var(--b2);color:var(--t2);border-radius:999px;padding:6px 11px;font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;line-height:1}
+.theme-btn:hover{color:var(--t1);border-color:var(--lila)}
+.theme-btn .ti{font-size:13px;letter-spacing:0}
+#wz-home .theme-btn{position:absolute;top:16px;right:16px}
+#sbh .brand-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#sbh .theme-btn{padding:5px 9px}
+
 /* ══ WIZARD (asistente por pasos) ══════════════════════════════ */
 .wz-off{display:none!important}
 body.wz .tabs,body.wz .vs-subtabs{display:none!important}
@@ -681,16 +720,21 @@ body.wz #wz-nav{display:flex}
   body.wz #prev{order:1;padding:16px 0 8px}
   body.wz #ctrl{order:2;width:100%;overflow:visible;padding:8px 16px 96px}
   body.wz #wz-nav{order:3;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
-  #wz-home{padding-top:36px}
-  .wzh-grid{grid-template-columns:1fr 1fr;gap:10px}
-  .wzh-card{min-height:0;padding:16px 14px}
+  #wz-home{padding:60px 14px 32px}
+  .wzh-title{margin-top:20px}
+  .wzh-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
+  .wzh-card{min-height:0;min-width:0;padding:14px 11px}
+  .wzh-ico{width:34px;height:34px;font-size:17px;margin-bottom:4px}
+  .wzh-name{font-size:clamp(12px,3.5vw,15px);line-height:1.15;overflow-wrap:break-word}
   .wzh-desc{font-size:11.5px}
 }
-@media(max-width:380px){.wzh-grid{grid-template-columns:1fr}}</style>
+@media(max-width:340px){.wzh-grid{grid-template-columns:minmax(0,1fr)}}
+.wzh-card{min-width:0}</style>
 </head>
 <body>
 <!-- ══ WIZARD: pantalla de inicio ══ -->
 <div id="wz-home">
+  <button class="theme-btn" type="button" aria-label="Cambiar tema claro u oscuro"><span class="ti"></span><span class="tl"></span></button>
   <div class="wzh-brand">KHIPHOP<span>HOUSE</span></div>
   <h1 class="wzh-title">¿Qué flyer querés armar?</h1>
   <p class="wzh-sub">Elegí un tipo y te guiamos paso a paso. La vista previa se actualiza mientras editás.</p>
@@ -704,7 +748,7 @@ body.wz #wz-nav{display:flex}
 </div>
 <div id="sb">
   <div id="sbh">
-    <div class="brand">KHIPHOP<span>HOUSE</span></div>
+    <div class="brand-row"><div class="brand">KHIPHOP<span>HOUSE</span></div><button class="theme-btn" type="button" aria-label="Cambiar tema claro u oscuro"><span class="ti"></span><span class="tl"></span></button></div>
     <div id="wz-head">
       <div class="wz-top"><button class="wz-back-home" id="wz-home-btn">← Inicio</button><span id="wz-type"></span></div>
       <div id="wz-bar"></div>
@@ -3916,17 +3960,32 @@ function initDebate(){
   /* En celular: el preview ocupa como máximo ~50% del alto de la pantalla,
      así los controles del paso quedan a la vista. transform: scale no achica
      el espacio que ocupa, así que compensamos el hueco con margin negativo. */
+  /* Alto de referencia estable: en el celular la barra del navegador aparece y
+     desaparece al hacer scroll y cambia innerHeight; si escaláramos con eso, el
+     preview se agranda y achica todo el tiempo. Solo se actualiza si cambia el ancho
+     (por ejemplo, al girar el teléfono). */
+  var lastW=window.innerWidth, baseH=window.innerHeight;
   function fixGap(){
     var inner=G('prev-inner'); if(!inner) return;
     if(window.innerWidth>700){ inner.style.marginBottom=''; return; }
     var w=inner.offsetWidth||405, h=inner.offsetHeight||506;
     var s=Math.min(1,(window.innerWidth-24)/w);
-    if(cur) s=Math.min(s,(window.innerHeight*0.5)/h);
+    if(cur) s=Math.min(s,(baseH*0.5)/h);
     inner.style.transform='scale('+s+')';
     inner.style.transformOrigin='top center';
     inner.style.marginBottom = s<1 ? (-(h*(1-s)))+'px' : '';
   }
-  window.addEventListener('resize',function(){setTimeout(fixGap,80);});
+  /* Reemplaza el escalado original: lo corre y corrige en el mismo momento (sin parpadeo) */
+  if(typeof scalePreview==='function'){
+    var _sp0=scalePreview;
+    window.removeEventListener('resize',_sp0);
+    scalePreview=function(){ _sp0(); fixGap(); };
+  }
+  window.addEventListener('resize',function(){
+    if(window.innerWidth===lastW) return;          /* solo cambió el alto (barra del navegador) */
+    lastW=window.innerWidth; baseH=window.innerHeight;
+    scalePreview();
+  });
 
   q('.wzh-card').forEach(function(c){ c.addEventListener('click',function(){open(c.dataset.type);}); });
   G('wz-home-btn').addEventListener('click',showHome);
@@ -4324,5 +4383,28 @@ function initDebate(){
 
   /* para pruebas */
   window.__capBuild=build; window.__capPrompt=buildPrompt; window.__capKind=kind; window.__capRefresh=function(){refresh(false);return G("cap-out").value;};
+})();
+</script>
+<script>
+/* ══ Tema claro / oscuro (se recuerda en este navegador) ══ */
+(function(){
+  var root=document.documentElement;
+  function paint(){
+    var light=root.getAttribute('data-theme')==='light';
+    document.querySelectorAll('.theme-btn').forEach(function(b){
+      b.querySelector('.ti').textContent=light?'☾':'☀';
+      b.querySelector('.tl').textContent=light?'Oscuro':'Claro';
+      b.title=light?'Cambiar a modo oscuro':'Cambiar a modo claro';
+    });
+  }
+  document.querySelectorAll('.theme-btn').forEach(function(b){
+    b.addEventListener('click',function(){
+      var light=root.getAttribute('data-theme')!=='light';
+      if(light) root.setAttribute('data-theme','light'); else root.removeAttribute('data-theme');
+      try{localStorage.setItem('khh_theme',light?'light':'dark');}catch(e){}
+      paint();
+    });
+  });
+  paint();
 })();
 </script>
