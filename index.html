@@ -681,7 +681,9 @@ body.wz-home-on{overflow:hidden}
 .wzh-brand{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:4px}.wzh-brand span{color:var(--lila);text-shadow:0 0 18px var(--glow)}
 .wzh-title{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(26px,5vw,40px);line-height:1.1;text-align:center;margin-top:28px;max-width:640px}
 .wzh-sub{color:var(--t3);font-size:14px;text-align:center;margin-top:10px;max-width:520px}
-.wzh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;width:100%;max-width:920px;margin-top:36px}
+.wzh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%;max-width:820px;margin-top:36px}
+/* la última tarjeta (Versus) ocupa el ancho de dos, para no dejar un hueco al lado */
+.wzh-card:last-child{grid-column:span 2}
 .wzh-card{position:relative;text-align:left;background:linear-gradient(160deg,var(--s2),var(--s1));border:1px solid var(--b1);border-radius:14px;padding:20px 18px 18px;color:var(--t1);cursor:pointer;font-family:var(--body);transition:transform .15s,border-color .15s,box-shadow .15s;display:flex;flex-direction:column;gap:6px;min-height:150px}
 .wzh-card:hover,.wzh-card:focus-visible{transform:translateY(-3px);border-color:var(--lila);box-shadow:0 10px 30px var(--glow);outline:none}
 .wzh-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(139,92,246,.14);color:var(--lila);margin-bottom:6px}
@@ -728,7 +730,7 @@ body.wz #wz-nav{display:flex}
   .wzh-name{font-size:clamp(12px,3.5vw,15px);line-height:1.15;overflow-wrap:break-word}
   .wzh-desc{font-size:11.5px}
 }
-@media(max-width:340px){.wzh-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:340px){.wzh-grid{grid-template-columns:minmax(0,1fr)}.wzh-card:last-child{grid-column:auto}}
 .wzh-card{min-width:0}</style>
 </head>
 <body>
@@ -4406,5 +4408,79 @@ function initDebate(){
     });
   });
   paint();
+})();
+</script>
+<script>
+/* ══ EXPORT FIEL EN CELULARES ═══════════════════════════════════
+   En el celular el preview se achica con transform: scale. html2canvas y las
+   medidas de getBoundingClientRect toman ese tamaño achicado, y el PNG salía
+   recortado o desacomodado. Durante la exportación el preview vuelve a su
+   tamaño real y al terminar se restaura.
+   Además: espera a que carguen las fuentes y, en iPhone/iPad, limita el tamaño
+   (Safari no genera canvas de más de ~16 megapíxeles y los devuelve en blanco). */
+(function(){
+  var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var MAX_PX=16000000;
+  var busy=0, cover=null;
+  function showCover(on){
+    if(window.innerWidth>700) return;
+    if(!cover){
+      cover=document.createElement('div');
+      cover.style.cssText='position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;background:var(--black);color:var(--t2);font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase';
+      cover.textContent='Generando…';
+      document.body.appendChild(cover);
+    }
+    cover.style.display=on?'flex':'none';
+  }
+  function fullSize(on){
+    var inner=G('prev-inner'); if(!inner) return;
+    if(on){
+      inner._saved={t:inner.style.transform,m:inner.style.marginBottom};
+      inner.style.transform='none'; inner.style.marginBottom='';
+    } else if(inner._saved){
+      inner.style.transform=inner._saved.t; inner.style.marginBottom=inner._saved.m; inner._saved=null;
+      if(typeof scalePreview==='function') scalePreview();
+    }
+  }
+  function wrap(name,limitScale){
+    var orig=window[name]; if(typeof orig!=='function') return;
+    window[name]=async function(){
+      var args=arguments, self=this, prevScale=null;
+      busy++;
+      if(busy===1){ showCover(true); fullSize(true); }
+      try{
+        if(document.fonts&&document.fonts.ready){ try{ await document.fonts.ready; }catch(e){} }
+        if(limitScale&&IOS&&typeof DL_SCALE!=='undefined'){
+          var el=G(args[0]), ratio=el&&el.offsetWidth?el.offsetHeight/el.offsetWidth:1.25;
+          var maxS=Math.max(1,Math.floor(Math.sqrt(MAX_PX/(1080*1080*ratio))));
+          if(DL_SCALE>maxS){ prevScale=DL_SCALE; DL_SCALE=maxS; }
+        }
+        return await orig.apply(self,args);
+      } finally {
+        if(prevScale!==null) DL_SCALE=prevScale;
+        busy--;
+        if(busy===0){ fullSize(false); showCover(false); }
+      }
+    };
+  }
+  wrap('doDownload',true);
+  wrap('doExportNewsVideo',false);
+  wrap('doExportMP4',false);
+})();
+</script>
+<script>
+/* Recalcular el preview cada vez que un flyer cambia de tamaño (por ejemplo, el MV
+   al pasar de 9:16 a 4:5 tiene una animación de 0,25 s; antes se medía a mitad de
+   la animación y los controles quedaban encima del preview o con un hueco). */
+(function(){
+  if(!('ResizeObserver' in window)) return;
+  var raf=0;
+  var ro=new ResizeObserver(function(){
+    cancelAnimationFrame(raf);
+    raf=requestAnimationFrame(function(){ if(typeof scalePreview==='function') scalePreview(); });
+  });
+  document.querySelectorAll('#prev-inner > *').forEach(function(el){ ro.observe(el); });
+  var mv=G('mv-flyer');
+  if(mv) mv.addEventListener('transitionend',function(){ if(typeof scalePreview==='function') scalePreview(); });
 })();
 </script>
